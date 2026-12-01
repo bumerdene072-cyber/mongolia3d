@@ -25,3 +25,12 @@ python pipelines/photogrammetry.py D:/heritage/erdene-eastern --stage all --imag
 Install COLMAP, OpenMVS (InterfaceCOLMAP, DensifyPointCloud, ReconstructMesh, RefineMesh, TextureMesh) and Blender 4.x on PATH; use --gpu only with a working COLMAP CUDA build. CPU sparse uses compatible CLI flags; dense OpenMVS has a separate CPU implementation. This local dense chain is not yet end-to-end verified. A candidate photo set that fails sparse overlap is blocked. Master GLB and packed .blend are retained, no decimation/upscaling; actual atlas dimensions are recorded, not claimed from a requested maximum. Unscaled SfM does not establish metric accuracy. Review unseen surfaces, texture fidelity and scale against capture before publishing. No fabricated geometry is used as a fallback.
 
 Sources: https://source.coop/earthgenome/earthindeximagery-v7 ; https://colmap.github.io/cli.html ; https://github.com/cdcseacave/openMVS/blob/develop/docs/wiki/Usage.md ; https://commons.wikimedia.org/wiki/Category:Erdene_Zuu_Monastery .
+
+## Verified initial results
+The nationwide source index has 2,886 supplementary TIFF files totaling 346,727,094,842 bytes, including 176,774,531 bytes of PIXEL_MAP. With the earlier TCI archive the total is 417,018,387,067 original bytes. The Kharkhorin tile 47TQN passed full block reads on all 13 supplementary files (1,567,285,200 values, 988 masked). The native spectral COGs are already public; keep the local copy on dedicated storage rather than duplicating 346 GB of source imagery in GitHub. For direct source inspection, use read_source_pixel.py with the verified index; it reads exact integer values and retains the original scene metadata, not interpolated values.
+The Eastern Zuu candidate set contains six licensed original images. The COLMAP official Python binding 4.0.3 successfully reconstructed four registered images and 534 sparse points, with mean reprojection error ~0.764 px. The quality gate failed (minimum five registered images). No new dense mesh, OpenMVS texture, or Blender GLB has been claimed. Other Commons requests hit HTTP 429; respect that limit. More overlapping real photos are necessary.
+For a new authorized capture:
+```powershell
+python pipelines/prepare_capture.py D:/capture/erdene D:/heritage/erdene-new --site erdene-new --author "Photographer" --permission-evidence "Your documented permission"
+python pipelines/photogrammetry.py D:/heritage/erdene-new --stage all --image-size 6000 --texture 8192 --refine
+```
