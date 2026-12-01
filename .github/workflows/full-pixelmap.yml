@@ -1,0 +1,67 @@
+name: Archive every national pixel-map TIFF and source scene metadata
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/full-pixelmap.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pixelmap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: national-spectral-inventory
+          run-id: '46758493114'
+          github-token: ${{ github.token }}
+          path: artifacts/mongolia-spectral
+      - run: pip install -r pipelines/requirements-tiles.txt requests shapely
+      - run: python pipelines/spectral_archive.py --mode download --band PIXEL_MAP --workers 5
+      - name: Reconcile full pixel-map archive
+        run: |
+          python - <<'PY'
+          import json,hashlib,zipfile
+          from pathlib import Path
+          root=Path('artifacts/mongolia-spectral')
+          inv=json.loads((root/'spectral-inventory.json').read_text())
+          r=json.loads((root/'spectral-download-report.json').read_text())
+          expected={a['tile']:a for a in inv['items'] if a['key']=='PIXEL_MAP'}
+          assert len(expected)==222 and r['verifiedFiles']==222 and r['bytes']==sum(a['bytes'] for a in expected.values())
+          assert set(expected)=={a['tile'] for a in r['receipts']}
+          for rec in r['receipts']:
+              p=root/'native'/rec['tile']/'PIXEL_MAP.tif'
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==rec['sha256'] and rec['pixelsRead']==10980*10980
+              json.loads((p.parent/'scene_metadata.json').read_text())
+          r['allNationalPixelMapsComplete']=True
+          r['allSpectralBandsComplete']=False
+          (root/'pixelmap-completion.json').write_text(json.dumps(r,indent=2))
+          with zipfile.ZipFile('mongolia-all-pixelmaps.zip','w',compression=zipfile.ZIP_STORED) as z:
+              for p in sorted((root/'native').rglob('*')):
+                  if p.is_file():z.write(p,p.relative_to(root))
+              z.write(root/'pixelmap-completion.json','pixelmap-completion.json')
+              z.write(root/'spectral-inventory.json','spectral-inventory.json')
+          with zipfile.ZipFile('mongolia-all-pixelmaps.zip') as z:assert z.testzip() is None
+          print("FULL PIXEL MAPS",r['verifiedFiles'],"bytes",r['bytes'],"pixel reads",r['pixelReads'])
+          PY
+      - name: Publish complete verified pixel map source files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="mongolia-pixelmaps-${GITHUB_RUN_ID}"
+          gh release create "$tag" mongolia-all-pixelmaps.zip artifacts/mongolia-spectral/pixelmap-completion.json artifacts/mongolia-spectral/spectral-inventory.json --target "$GITHUB_SHA" --latest=false --title "Mongolia 222 original pixel maps and spectral inventory" --notes "Earth Genome Earth Index Imagery V7, 2025-08-16 to 2026-08-16, CC BY 4.0; 222 original PIXEL_MAP TIFFs with scene metadata and SHA-256 receipts. Spectral inventory indexes 2,664 additional original surface reflectance mosaics, which are not copied to this release. Read reports."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-pixelmap-completion
+          path: artifacts/mongolia-spectral/pixelmap-completion.json
+          retention-days: 90

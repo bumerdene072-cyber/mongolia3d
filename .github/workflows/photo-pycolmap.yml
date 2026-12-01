@@ -1,0 +1,38 @@
+name: Real Eastern Zuu COLMAP sparse reconstruction
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/photo-pycolmap.yml'
+      - 'pipelines/pycolmap_photo_pilot.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sparse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-photos-erdene-eastern
+          run-id: '46758493358'
+          github-token: ${{ github.token }}
+          path: artifacts/erdene-eastern
+      - run: pip install 'pycolmap==4.0.3'
+      - run: python pipelines/pycolmap_photo_pilot.py artifacts/erdene-eastern
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-eastern-zuu-colmap-sparse
+          path: |
+            artifacts/erdene-eastern/photos.json
+            artifacts/erdene-eastern/sparse-report.json
+            artifacts/erdene-eastern/work/sparse
+            artifacts/erdene-eastern/work/dense
+          retention-days: 90
