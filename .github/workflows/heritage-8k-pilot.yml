@@ -1,0 +1,77 @@
+name: Eastern Zuu real photo COLMAP OpenMVS Blender 8K pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/heritage-8k-pilot.yml'
+      - 'pipelines/heritage_8k_pilot.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: eastern-zuu-real-photogrammetry
+  cancel-in-progress: false
+jobs:
+  reconstruct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: expanded-eastern-zuu-original-photos
+          run-id: '46766881656'
+          github-token: ${{ github.token }}
+          path: artifacts/erdene-eastern
+      - run: pip install 'pycolmap==4.0.3'
+      - name: Bounded memory COLMAP with real photographs
+        run: python pipelines/heritage_8k_pilot.py artifacts/erdene-eastern --stage sparse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eastern-zuu-bounded-colmap
+          path: |
+            artifacts/erdene-eastern/photos.json
+            artifacts/erdene-eastern/sparse-report.json
+            artifacts/erdene-eastern/work/selected
+          retention-days: 90
+      - name: Install verified upstream OpenMVS release and Blender
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 https://github.com/cdcseacave/openMVS/releases/download/v2.4.0/OpenMVS_Ubuntu_x64.zip -o /tmp/openmvs.zip
+          echo '7104ae1ddd6ca38fbca9e0e4a70b20af59e21e0b497eb7181c864fbf38ca8d00  /tmp/openmvs.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/openmvs"
+          unzip -q /tmp/openmvs.zip -d "$RUNNER_TEMP/openmvs"
+          for name in InterfaceCOLMAP DensifyPointCloud ReconstructMesh RefineMesh TextureMesh; do
+            p=$(find "$RUNNER_TEMP/openmvs" -type f -name "$name" -print -quit)
+            test -n "$p"
+            chmod +x "$p"
+            dirname "$p" >> "$GITHUB_PATH"
+          done
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender --version | head -1
+      - name: Actual dense surfaces, texture atlas and GLB export
+        run: python pipelines/heritage_8k_pilot.py artifacts/erdene-eastern --stage dense
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eastern-zuu-photogrammetry-result
+          path: |
+            artifacts/erdene-eastern/photos.json
+            artifacts/erdene-eastern/sparse-report.json
+            artifacts/erdene-eastern/eastern-zuu-observed-surfaces.*
+            artifacts/erdene-eastern/work/mvs/*.obj
+            artifacts/erdene-eastern/work/mvs/*.mtl
+            artifacts/erdene-eastern/work/mvs/*.png
+            artifacts/erdene-eastern/work/mvs/*.jpg
+            artifacts/erdene-eastern/work/mvs/scene_mesh.ply
+            artifacts/erdene-eastern/work/mvs/scene_refined.ply
+          retention-days: 90
