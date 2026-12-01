@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {locales,messages} from '../src/i18n.js';import {places} from '../src/places.js';import {groupDays,decodePolyline,gpx} from '../src/trip.js';import worker from '../services/api/worker.js';
+test('nine complete UI locales',()=>{assert.equal(Object.keys(locales).length,9);for(const l of Object.keys(locales)){assert.deepEqual(Object.keys(messages[l]),Object.keys(messages.en));assert.ok(Object.values(messages[l]).every(Boolean));for(const p of places)assert.ok(p.names[l])}});
+test('destination coordinates and identifiers',()=>{assert.equal(new Set(places.map(p=>p.id)).size,places.length);assert.ok(places.every(p=>p.lon>=85&&p.lon<=121&&p.lat>=40&&p.lat<=53))});
+test('day groups preserve order',()=>{assert.deepEqual(groupDays([1,2,3,4,5],3).flatMap(d=>d.stops),[1,2,3,4,5]);assert.deepEqual(groupDays([],3),[])});
+test('polyline6 and GPX',()=>{assert.deepEqual(decodePolyline('??AA'),[[0,0],[.000001,.000001]]);assert.throws(()=>decodePolyline('_'));assert.ok(gpx([[100,47]]).includes('lat="47" lon="100"'))});
+test('unconfigured routing fails closed',async()=>{const r=await worker.fetch(new Request('https://example.com/api/route',{method:'POST'}),{});assert.equal(r.status,503)});
+test('routing validates inputs',async()=>{const r=await worker.fetch(new Request('https://example.com/api/route',{method:'POST',body:JSON.stringify({stops:[{lat:0,lon:0},{lat:47,lon:100}]})}),{VALHALLA_URL:'https://example.com/'});assert.equal(r.status,400)});
