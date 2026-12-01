@@ -1,5 +1,5 @@
-"""Import catalog-listed public CC BY OBJ files and declared textures, never viewer scraping."""
-import hashlib,json,shlex,struct,shutil,re
+"""Import public CC BY OBJ via Kompakkt official permission-checked archive endpoint."""
+import hashlib,json,shlex,struct,shutil,re,zipfile
 from pathlib import Path,PurePosixPath
 from urllib.parse import urljoin,urlparse,quote
 import requests,trimesh,numpy as np
@@ -25,17 +25,31 @@ def dep(base,folder,name):
     return target
 def convert(r):
     folder=ROOT/r["id"];orig=folder/"original";orig.mkdir(parents=True,exist_ok=True)
-    url=r["original"];base=url.rsplit("/",1)[0]+"/";obj=orig/url.rsplit("/",1)[1]
-    get(url,obj)
-    with obj.open(encoding="utf-8-sig") as stream:
-        mats=[l.split(None,1)[1].strip() for l in stream if l.strip().startswith("mtllib ")]
-    for name in mats:
-        mtl=dep(base,orig,name)
-        for l in mtl.read_text(encoding="utf-8-sig").splitlines():
-            if re.match(r"^\s*(map_\w+|bump|disp|decal|norm)\s+",l,re.I):
-                parts=shlex.split(l.strip().split(None,1)[1])
-                if not parts or parts[0].startswith("-"):raise ValueError("Texture options require manual review")
-                dep(base,orig,str(mtl.relative_to(orig).parent/" ".join(parts)))
+    entity=r["source"].rsplit("/",1)[1]
+    api="https://kompakkt.de/server/download/"
+    # Official download route explicitly checks entity.options.allowDownload.
+    response=requests.get(api+"options/"+entity,timeout=30)
+    print("DOWNLOAD OPTIONS",r["id"],response.status_code,response.headers.get("Content-Type"),flush=True)
+    response.raise_for_status()
+    opts=response.json()
+    if not isinstance(opts,dict) or not isinstance(opts.get("rawSize"),(int,float)) or not 0<opts["rawSize"]<=180_000_000:raise ValueError("No permitted bounded raw archive")
+    with requests.get(api+"prepare/"+entity+"/raw",stream=True,timeout=(20,120)) as prep:
+        prep.raise_for_status()
+        for _ in prep.iter_lines():pass
+    archive=folder/"original-download.zip"
+    get(api+entity+"/raw",archive)
+    with zipfile.ZipFile(archive) as z:
+        if sum(i.file_size for i in z.infolist())>200_000_000:raise ValueError("Archive size limit")
+        for info in z.infolist():
+            rel=PurePosixPath(info.filename.replace("\\","/"))
+            if rel.is_absolute() or ".." in rel.parts or any(":" in a for a in rel.parts):raise ValueError("Unsafe archive path")
+            if info.is_dir():continue
+            if rel.suffix.lower() not in (".obj",".mtl",".png",".jpg",".jpeg",".tif",".tiff",".bmp",".webp"):continue
+            target=orig/Path(*rel.parts);target.parent.mkdir(parents=True,exist_ok=True)
+            with z.open(info) as src,target.open("wb") as dst:shutil.copyfileobj(src,dst)
+    matches=[p for p in orig.rglob("*.obj") if p.name==r["original"].rsplit("/",1)[1]]
+    if len(matches)!=1:raise ValueError("Catalog OBJ missing or ambiguous in official archive")
+    obj=matches[0]
     scene=trimesh.load(obj,force="scene",process=False)
     faces=sum(len(m.faces) for m in scene.geometry.values() if isinstance(m,trimesh.Trimesh))
     if faces<1000 or not np.isfinite(scene.bounds).all():raise ValueError("Invalid geometry")
