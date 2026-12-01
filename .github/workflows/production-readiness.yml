@@ -1,0 +1,76 @@
+name: Production readiness database and browser tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'database/003_booking_integrity.sql'
+      - 'tests/db-*.sql'
+      - 'tests/booking-api.test.js'
+      - 'scripts/production-smoke.mjs'
+      - '.github/workflows/production-readiness.yml'
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: mongolia_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for file in tests/db-auth-fixture.sql database/001_postgis.sql database/002_travel_platform.sql database/003_booking_integrity.sql tests/db-booking-test.sql; do
+            psql -h localhost -U postgres -d mongolia_test -v ON_ERROR_STOP=1 -f "$file"
+          done
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/install_atlas.py --tag data-v0.3-46746527815
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
+      - run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/vite.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/production-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-browser-qa
+          path: qa
+          retention-days: 90
+  deployment-prerequisites:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required production configuration without exposing secrets
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SB_DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          for k in CF_TOKEN CF_ACCOUNT SB_URL SB_KEY SB_DB; do
+            if [ -n "${!k}" ]; then echo "$k: configured"; else echo "$k: missing"; fi
+          done
