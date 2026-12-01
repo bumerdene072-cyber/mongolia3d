@@ -1,6 +1,12 @@
 name: Deploy Cloudflare production
 on:
   workflow_dispatch:
+    inputs:
+      migration_verified:
+        description: "Confirm the dedicated database migrations, email verification and staging tests passed"
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -8,17 +14,31 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: inputs.migration_verified
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Require deployment credentials
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require configured deployment and database credentials
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT" || { echo "Set Cloudflare deployment secrets first."; exit 1; }
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          for k in CF_TOKEN CF_ACCOUNT SB_URL SB_KEY PRODUCTION_URL; do
+            test -n "${!k}" || { echo "$k missing"; exit 1; }
+          done
+          node --input-type=module -e 'const u=new URL(process.env.SB_URL); if(u.protocol!=="https:")throw Error("HTTPS required"); const r=await fetch(new URL("/rest/v1/travel_listings?select=id,capacity_guests&limit=1",u),{headers:{apikey:process.env.SB_KEY,Authorization:"Bearer "+process.env.SB_KEY},signal:AbortSignal.timeout(15000)}); if(!r.ok)throw Error("Database migration/readiness check failed");'
+      - run: python scripts/install_atlas.py --tag data-v0.3-46746527815
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run build
@@ -29,7 +49,28 @@ jobs:
           VITE_BASEMAP_URL: ${{ vars.VITE_BASEMAP_URL }}
           VITE_BASEMAP_ATTRIBUTION: ${{ vars.VITE_BASEMAP_ATTRIBUTION }}
           VITE_CESIUM_TERRAIN_URL: ${{ vars.VITE_CESIUM_TERRAIN_URL }}
-      - run: npx wrangler deploy
+      - name: Validate Worker bundle without deploying
+        run: npx wrangler deploy --dry-run --outdir /tmp/m3d-dry-run
+      - name: Deploy with protected secrets file
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          VALHALLA_URL: ${{ secrets.VALHALLA_URL }}
+          VALHALLA_TOKEN: ${{ secrets.VALHALLA_TOKEN }}
+          WEATHER_URL: ${{ secrets.WEATHER_URL }}
+          WEATHER_API_KEY: ${{ secrets.WEATHER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          node --input-type=module -e 'const fs=await import("node:fs");const keys=["SUPABASE_URL","SUPABASE_ANON_KEY","VALHALLA_URL","VALHALLA_TOKEN","WEATHER_URL","WEATHER_API_KEY","OPENAI_API_KEY","AI_MODEL"];fs.writeFileSync(process.argv[1],JSON.stringify(Object.fromEntries(keys.filter(k=>process.env[k]).map(k=>[k,process.env[k]]))))' "$tmp"
+          npx wrangler deploy --secrets-file "$tmp"
+      - name: Verify live HTTPS website, database and access control
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+        run: node scripts/check-production.mjs "$PRODUCTION_URL"

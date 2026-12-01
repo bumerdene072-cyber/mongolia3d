@@ -1,0 +1,32 @@
+name: Worker security, bundle and bounded handler load checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'services/api/**'
+      - 'wrangler.jsonc'
+      - 'tests/**'
+      - 'scripts/api-load-test.mjs'
+      - '.github/workflows/worker-release-check.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npx wrangler deploy --dry-run --outdir /tmp/m3d-bundle
+      - run: node scripts/api-load-test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-load-report
+          path: qa/api-load.json
+          retention-days: 90
