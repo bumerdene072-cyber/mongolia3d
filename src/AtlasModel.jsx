@@ -1,0 +1,2 @@
+import React,{useMemo} from 'react';import MediaViewer from './MediaViewer.jsx';
+export default function AtlasModel({record,t}){const asset=useMemo(()=>({kind:'glb',url:record.model,attribution:'Copernicus DEM / Sentinel-2 / Earth Search',license:'See atlas-reports and source product terms',source:record.source}),[record]);return <div className="detail"><p>{record.date?.slice(0,10)} · 30 m DEM / 10 m RGB</p><MediaViewer asset={asset} t={t}/><a href={record.model} download>{t('downloadModel')}</a><small>{record.attribution}</small></div>}

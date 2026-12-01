@@ -10,3 +10,9 @@ __pycache__/
 *.pmtiles
 *.tif
 public/cesium/
+
+public/tiles/
+public/atlas-models/
+public/atlas-reports/
+public/data/local-atlas.json
+artifacts/

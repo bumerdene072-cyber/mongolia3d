@@ -15,3 +15,6 @@ At 1.56 million km², 10 m RGB alone has about 15.6 billion pixels (roughly 47 G
 
 ## Actual scanned heritage
 public/data/heritage-sources.json records research and public tours from rights holders. The monastery and statue source meshes must be explicitly licensed before bundling. The archive does not extract models from interactive viewers or bypass download controls. Do not publish sensitive archaeological coordinates or assets without institutional consent.
+
+## Local preview, no production connections
+Run `python scripts/install_atlas.py --tag data-v0.3-46746134703` from the cloned repository. It downloads verified public GitHub release ZIPs, checks every file, preserves reports/credits, and installs national tiles plus successful regional imagery and GLBs under public/. The web UI detects the manifest and starts in satellite mode; regional imagery overlays appear at detailed zoom. The national terrain uses its own z4–9 pyramid. Detailed regional elevation is viewable as independent GLB, not Cesium quantized mesh. The globe remains ellipsoid unless a separate terrain provider is configured. Run npm install and npm run dev. This does not configure Cloudflare, Supabase, or routing.
