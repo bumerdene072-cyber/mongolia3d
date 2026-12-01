@@ -12,6 +12,6 @@ The local viewer has multilingual disclosure, source links, and download. No pro
 
 Build with Python 3.12:
 ```
-python -m pip install "numpy>=1.26,<3" "trimesh>=4.5,<5"
+python -m pip install "numpy>=1.26,<3" "trimesh>=4.5,<5" "scipy>=1.12,<2"
 python pipelines/build_heritage_reconstructions.py
 ```

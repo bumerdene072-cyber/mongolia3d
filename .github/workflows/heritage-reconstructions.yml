@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install 'numpy>=1.26,<3' 'trimesh>=4.5,<5'
+      - run: pip install 'numpy>=1.26,<3' 'trimesh>=4.5,<5' 'scipy>=1.12,<2'
       - run: python pipelines/build_heritage_reconstructions.py
       - name: Verify GLB sizes and manifest
         run: |
