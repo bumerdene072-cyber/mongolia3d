@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "classification": "ai-assisted-procedural-reconstruction",
+  "notOriginalScans": true,
+  "records": [
+    {
+      "id": "erdene-zuu",
+      "names": {
+        "en": "Erdene Zuu — Three Temples",
+        "mn": "Эрдэнэ Зуу — Гурван Зуу"
+      },
+      "url": "/heritage-reconstructions/erdene-zuu.glb",
+      "kind": "glb",
+      "classification": "ai-assisted-procedural-reconstruction",
+      "notScan": true,
+      "accuracy": "illustrative-not-surveyed",
+      "source": "https://rubinmuseum.org/projecthimalayanart/essays/erdeni-juu-monastery/",
+      "sources": [
+        "https://rubinmuseum.org/projecthimalayanart/essays/erdeni-juu-monastery/",
+        "https://www.mdpi.com/2077-1444/15/7/843",
+        "https://commons.wikimedia.org/wiki/File:Eastern_Zuu_Temple_01.jpg"
+      ],
+      "notes": "Three laterally arranged halls, green tiled eaves, white/red wall bands; representative courtyard and stupas. Approximate layout; central temple documented floor dimensions used as reference only.",
+      "attribution": "Mongolia3D independent AI-assisted geometry",
+      "license": "Original generated geometry; third-party heritage or design rights not cleared",
+      "publicReviewRequired": true,
+      "defaultHidden": false,
+      "vertices": 116444,
+      "triangles": 203032,
+      "bytes": 5243640,
+      "sha256": "6850a29fb49858624abbc9d7c527775be818bd5eeafe5295ddcde167b758e349",
+      "boundsMetresApprox": [
+        [
+          -31.5,
+          -0.36000001430511475,
+          -21.0
+        ],
+        [
+          31.5,
+          11.23799991607666,
+          21.0
+        ]
+      ]
+    },
+    {
+      "id": "amarbayasgalant",
+      "names": {
+        "en": "Amarbayasgalant — Main hall",
+        "mn": "Амарбаясгалант — Гол дуган"
+      },
+      "url": "/heritage-reconstructions/amarbayasgalant.glb",
+      "kind": "glb",
+      "classification": "ai-assisted-procedural-reconstruction",
+      "notScan": true,
+      "accuracy": "illustrative-not-surveyed",
+      "source": "https://whc.unesco.org/en/tentativelists/5947",
+      "sources": [
+        "https://whc.unesco.org/en/tentativelists/5947",
+        "https://www.fgstranslation.org/EBA/searchDisplay.php?entryNum=20043000",
+        "https://www.discovermongolia.mn/about-mongolia/destinations/gobi-desert-mongolia/amarbayasgalant-monastery"
+      ],
+      "notes": "Main hall with two levels, reddish tiles, axial approach, portico and original schematic ornament. Surrounding halls are representative.",
+      "attribution": "Mongolia3D independent AI-assisted geometry",
+      "license": "Original generated geometry; third-party heritage or design rights not cleared",
+      "publicReviewRequired": true,
+      "defaultHidden": false,
+      "vertices": 82666,
+      "triangles": 142336,
+      "bytes": 3703968,
+      "sha256": "c4b048f44b623028db9d6f35e5f1fb34e8b1006c3550f723c01421659fe8624c",
+      "boundsMetresApprox": [
+        [
+          -23.5,
+          -0.36000001430511475,
+          -25.5
+        ],
+        [
+          23.5,
+          16.100000381469727,
+          25.5
+        ]
+      ]
+    },
+    {
+      "id": "choijin-lama",
+      "names": {
+        "en": "Choijin Lama — Temple exterior",
+        "mn": "Чойжин ламын сүм — Гадна төрх"
+      },
+      "url": "/heritage-reconstructions/choijin-lama.glb",
+      "kind": "glb",
+      "classification": "ai-assisted-procedural-reconstruction",
+      "notScan": true,
+      "accuracy": "illustrative-not-surveyed",
+      "source": "https://templemuseum.mn/en/templemuseum?page=musein-tuuh",
+      "sources": [
+        "https://templemuseum.mn/en/templemuseum?page=musein-tuuh",
+        "https://www.wmf.org/monuments/choijin-lama-temple",
+        "https://www.discovermongolia.mn/about-mongolia/destinations/ulaanbaatar-capital-city/choijin-lam-monastery"
+      ],
+      "notes": "Golden/green curved roof, ochre walls, portico and representative gate. Exterior only; precise floor plan and ornament not surveyed.",
+      "attribution": "Mongolia3D independent AI-assisted geometry",
+      "license": "Original generated geometry; third-party heritage or design rights not cleared",
+      "publicReviewRequired": true,
+      "defaultHidden": false,
+      "vertices": 113676,
+      "triangles": 195924,
+      "bytes": 5092904,
+      "sha256": "5df2e8b0c0c14af20f7c9d777367e443afe34e0486f8fb08f4d03501a196d78a",
+      "boundsMetresApprox": [
+        [
+          -18.0,
+          -0.36000001430511475,
+          -18.0
+        ],
+        [
+          18.0,
+          15.248000144958496,
+          18.0
+        ]
+      ]
+    },
+    {
+      "id": "deer-stone",
+      "names": {
+        "en": "Deer stone — typological model",
+        "mn": "Буган чулуу — Жишиг модель"
+      },
+      "url": "/heritage-reconstructions/deer-stone.glb",
+      "kind": "glb",
+      "classification": "ai-assisted-procedural-reconstruction",
+      "notScan": true,
+      "accuracy": "illustrative-not-surveyed",
+      "source": "https://whc.unesco.org/en/list/1621/",
+      "sources": [
+        "https://whc.unesco.org/en/list/1621/",
+        "https://mci.si.edu/mongolian-deer-stones"
+      ],
+      "notes": "Generic typological model inspired by Bronze Age carved monoliths; invented motif arrangement, not a copy of a particular monument or location.",
+      "attribution": "Mongolia3D independent AI-assisted geometry",
+      "license": "Original generated geometry; third-party heritage or design rights not cleared",
+      "publicReviewRequired": true,
+      "defaultHidden": false,
+      "vertices": 1460,
+      "triangles": 2680,
+      "bytes": 73612,
+      "sha256": "87107b714dfcd202a3999d2cf102fdfbef7c235f5647b87e644fea4c1ce08901",
+      "boundsMetresApprox": [
+        [
+          -4.0,
+          -0.36000001430511475,
+          -4.0
+        ],
+        [
+          4.0,
+          3.1467463970184326,
+          4.0
+        ]
+      ]
+    },
+    {
+      "id": "chinggis",
+      "names": {
+        "en": "Chinggis Khan — stylized statue study",
+        "mn": "Чингис хааны хөшөө — Тойм модель"
+      },
+      "url": "/heritage-reconstructions/chinggis.glb",
+      "kind": "glb",
+      "classification": "ai-assisted-procedural-reconstruction",
+      "notScan": true,
+      "accuracy": "illustrative-not-surveyed",
+      "source": "https://www.guinnessworldrecords.com/world-records/118997-largest-equestrian-statue",
+      "sources": [
+        "https://www.guinnessworldrecords.com/world-records/118997-largest-equestrian-statue"
+      ],
+      "notes": "Stylized horse and rider on circular 36-column pedestal; not an exact sculpture replica or measured model. Contemporary sculpture rights require independent review before public/commercial use.",
+      "attribution": "Mongolia3D independent AI-assisted geometry",
+      "license": "Original generated geometry; third-party heritage or design rights not cleared",
+      "publicReviewRequired": true,
+      "defaultHidden": true,
+      "vertices": 16658,
+      "triangles": 32552,
+      "bytes": 797788,
+      "sha256": "23f3eb1b66923caa3db661f107e996dc65618a6311b6bb1ef3adfc5b4af68c74",
+      "boundsMetresApprox": [
+        [
+          -32.0,
+          -0.36000001430511475,
+          -32.0
+        ],
+        [
+          32.0,
+          41.0,
+          32.0
+        ]
+      ]
+    }
+  ]
+}
