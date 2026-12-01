@@ -6,6 +6,7 @@ on:
     paths:
       - 'pipelines/build_national_pack.py'
       - 'pipelines/region_mesh.py'
+      - 'pipelines/stac_pilot.py'
       - '.github/workflows/national-assets.yml'
 permissions:
   contents: read

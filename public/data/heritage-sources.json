@@ -63,6 +63,26 @@
       "source": "https://sketchfab.com/3d-models/female-deer-petroglyph-biluut-tolgoi-mongolia-b8698bb4867244f6bb8eae41adf52fb9",
       "status": "public-view-only",
       "downloadRights": "download unavailable; request permission"
+    },
+    {
+      "id": "orkhon-museum",
+      "title": "Virtual Museum of the Orkhon Valley",
+      "titleMn": "Орхоны хөндийн виртуал музей",
+      "method": "digitized archaeological artifacts and monument documentation",
+      "holder": "DAI / Mongolian Academy of Sciences / National University of Mongolia / HTW Dresden",
+      "source": "https://orchontal.de/",
+      "status": "public-view-only",
+      "downloadRights": "request from holder; website copyright retained"
+    },
+    {
+      "id": "jargalant-deer-stones",
+      "title": "Jargalant deer stone collection (23 models)",
+      "titleMn": "Жаргалантын буган хөшөөдийн 23 модель",
+      "method": "archaeological survey 3D models",
+      "holder": "Josef Wilczek / Museum of Prehistoric Anthropology of Monaco",
+      "source": "https://sketchfab.com/Josef_Wilczek/collections/jargalantkhovsgol-mng-deer-stones-95657ab5911741b8b1e922fb4b91e012",
+      "status": "public-view-only",
+      "downloadRights": "not verified for individual models"
     }
   ]
 }
