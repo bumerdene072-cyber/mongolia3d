@@ -1,0 +1,118 @@
+name: Archive all 346.55 GB national spectral TIFFs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/full-spectral-archive.yml'
+      - 'pipelines/archive_full_spectral.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mongolia-full-spectral-archive
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/requirements-tiles.txt requests shapely
+      - name: Fetch pinned public inventory
+        run: |
+          mkdir -p inventory
+          curl --fail --location --retry 3 https://github.com/bumerdene072-cyber/mongolia3d/releases/download/mongolia-pixelmaps-46759122700/spectral-inventory.json -o inventory/spectral-inventory.json
+      - id: plan
+        run: python pipelines/archive_full_spectral.py prepare inventory/spectral-inventory.json plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-spectral-plan
+          path: plan
+          retention-days: 90
+      - name: Draft release (not complete)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="mongolia-spectral-${GITHUB_RUN_ID}"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Mongolia original spectral COGs (verification pending)" --notes "Incomplete draft: 2,664 source Earth Genome V7 reflectance TIFFs. CC BY 4.0. No publication until every remote digest is checked."
+  download:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-spectral-plan
+          path: plan
+      - run: pip install -r pipelines/requirements-tiles.txt requests shapely
+      - name: Download original TIFFs, verify all pixels, archive and upload each part
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          while IFS= read -r part; do
+            python pipelines/archive_full_spectral.py build plan "$part" shard
+            gh release upload "mongolia-spectral-${GITHUB_RUN_ID}" shard/mongolia-spectral-part-*.zip --clobber
+            cp shard/shard-receipt.json "receipts/part-$part.json"
+            rm -rf shard
+          done < "plan/batch-${{ matrix.batch }}.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spectral-receipts-${{ matrix.batch }}
+          path: receipts
+          retention-days: 90
+          overwrite: true
+  verify-and-publish:
+    needs: [plan, download]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-spectral-plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: spectral-receipts-*
+          path: receipts
+      - run: pip install -r pipelines/requirements-tiles.txt requests shapely
+      - name: Verify complete national archive and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="mongolia-spectral-${GITHUB_RUN_ID}"
+          release_id=$(gh release view "$tag" --json databaseId --jq .databaseId)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$release_id/assets?per_page=100" | jq -s add > assets.json
+          python pipelines/archive_full_spectral.py reconcile plan receipts assets.json final
+          gh release upload "$tag" final/*.json --clobber
+          gh release edit "$tag" --draft=false --latest=false --title "Mongolia complete original spectral mosaic archive — 2025–2026" --notes "All 2,664 original Earth Genome Earth Index Imagery V7 L2A reflectance mosaic TIFFs, 346.55 GB before ZIP headers. CC BY 4.0. Original source bytes and grid preserved. See spectral-national-completion.json for exact remote ZIP SHA-256 and native TIFF receipts. Pixel maps and scene metadata are in the separate verified mongolia-pixelmaps-46759122700 release. Not raw individual Sentinel-2 acquisitions."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spectral-national-completion
+          path: final
+          retention-days: 90
