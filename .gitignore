@@ -9,3 +9,4 @@ __pycache__/
 *.pbf
 *.pmtiles
 *.tif
+public/cesium/

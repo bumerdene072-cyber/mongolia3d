@@ -13,3 +13,16 @@ mn:['Аялах','Аялал төлөвлөх','Хадгалсан аялал','
 export const messages=Object.fromEntries(Object.entries(rows).map(([l,r])=>[l,Object.fromEntries(keys.map((k,i)=>[k,r[i]]))]));
 export function translate(lang,key){return messages[lang]?.[key]??messages.en[key]??key}
 export function initialLocale(){try{const v=localStorage.getItem('m3d-locale');return v in locales?v:'en'}catch{return 'en'}}
+
+const extraKeys=['globe','globeFlat','ai','aiUnavailable','aiDraft','aiLoading','backToMap'];
+const extra={
+en:['3D globe','Globe without elevation data','AI trip guide','AI guide is not configured or unavailable.','AI draft — verify locally','Generating guide…','Terrain map'],
+ru:['3D-глобус','Глобус без данных высот','ИИ-гид','ИИ-гид недоступен.','Черновик ИИ — проверьте на месте','Создание гида…','Карта рельефа'],
+zh:['三维地球','无高程数据的地球','AI旅行指南','AI指南尚未配置或不可用。','AI草稿 — 请在当地核实','正在生成指南…','地形地图'],
+ko:['3D 지구본','고도 데이터 없는 지구본','AI 여행 가이드','AI 가이드를 사용할 수 없습니다.','AI 초안 — 현지에서 확인하세요','가이드 생성 중…','지형 지도'],
+ja:['3D地球儀','標高データのない地球儀','AI旅行ガイド','AIガイドは利用できません。','AI下書き — 現地で確認','ガイド作成中…','地形地図'],
+kk:['3D глобус','Биіктік деректері жоқ глобус','AI саяхат нұсқаушысы','AI нұсқаушысы қолжетімсіз.','AI нобайы — жергілікті жерде тексеріңіз','Нұсқаулық жасалуда…','Жер бедері картасы'],
+de:['3D-Globus','Globus ohne Höhendaten','KI-Reiseführer','KI-Reiseführer nicht verfügbar.','KI-Entwurf — vor Ort prüfen','Reiseführer wird erstellt…','Geländekarte'],
+tr:['3D dünya','Yükseklik verisi olmayan dünya','Yapay zekâ rehberi','Yapay zekâ rehberi kullanılamıyor.','YZ taslağı — yerinde doğrulayın','Rehber oluşturuluyor…','Arazi haritası'],
+mn:['3D бөмбөрцөг','Өндөршлийн өгөгдөлгүй бөмбөрцөг','AI аяллын хөтөч','AI хөтөч тохируулаагүй эсвэл боломжгүй байна.','AI ноорог — орон нутгаас баталгаажуулна уу','Хөтөч үүсгэж байна…','Өндөршлийн зураг']};
+for(const l of Object.keys(locales))for(const [i,k] of extraKeys.entries())messages[l][k]=extra[l][i];

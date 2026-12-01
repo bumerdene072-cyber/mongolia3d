@@ -1,0 +1,1 @@
+import {cp,mkdir} from 'node:fs/promises';import {join} from 'node:path';const base='node_modules/cesium/Build/Cesium';await mkdir('public/cesium',{recursive:true});for(const name of ['Assets','ThirdParty','Widgets','Workers'])await cp(join(base,name),join('public/cesium',name),{recursive:true});

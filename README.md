@@ -34,7 +34,7 @@ Set VALHALLA_URL via Wrangler secret or Worker environment settings; optional VA
 
 ## Not yet production-ready
 
-The preview uses public raster and elevation endpoints. Production requires licensed/self-hosted tiles, verified national POIs, routing graph, database connection, admin/editor, Cesium globe, 3D heritage models, AI, booking and offline packs. No live routing service, satellite imagery, or photogrammetry is bundled. Do not use approximate POIs as road entrances. See docs/ARCHITECTURE.md and docs/DATA_SOURCES.md.
+The preview uses public raster and elevation endpoints. Production requires licensed/self-hosted tiles, verified national POIs, routing graph, database connection, admin/editor, licensed Cesium terrain, 3D heritage models, AI provider configuration, booking and offline packs. No live routing service, satellite imagery, or photogrammetry is bundled. Do not use approximate POIs as road entrances. See docs/ARCHITECTURE.md and docs/DATA_SOURCES.md.
 
 ## OSM importer
 
@@ -44,3 +44,9 @@ python pipelines/import_osm.py mongolia-latest.osm.pbf places-review.jsonl
 ```
 
 Download the PBF from Geofabrik. Review coordinates, duplicates, translations and licensing before publishing. The importer only handles named nodes.
+
+## Optional globe and AI guide
+
+The globe is lazy-loaded. Set VITE_CESIUM_TERRAIN_URL to a licensed quantized-mesh terrain endpoint; otherwise the globe clearly uses an ellipsoid. The default MapLibre mode uses Terrarium elevation. The asset-copy script runs before dev/build.
+
+For the optional AI guide set OPENAI_API_KEY as a Worker secret and AI_MODEL to an available Responses API model. Enable gateway rate limiting and a spend cap before exposing the endpoint. The guide uses the selected seed stops and client-reported route totals; it is not a verified itinerary. It remains unavailable without provider configuration.
