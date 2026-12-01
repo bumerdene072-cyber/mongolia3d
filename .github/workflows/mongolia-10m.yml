@@ -1,0 +1,44 @@
+name: Verify modern Mongolia 10m mosaic
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pipelines/national_10m.py'
+      - '.github/workflows/mongolia-10m.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/requirements-tiles.txt 'requests>=2.32,<3' 'shapely>=2,<3'
+      - run: python pipelines/national_10m.py --mode inventory
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mongolia-10m-source-inventory
+          path: |
+            artifacts/mongolia-10m/inventory.json
+            artifacts/mongolia-10m/coverage.geojson
+          retention-days: 90
+      - run: python pipelines/national_10m.py --mode preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mongolia-modern-overview
+          path: |
+            artifacts/mongolia-10m/modern-national-preview.png
+            artifacts/mongolia-10m/preview-report.json
+          retention-days: 90
+      - run: python pipelines/national_10m.py --mode pilot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mongolia-native-10m-kharkhorin
+          path: |
+            artifacts/mongolia-10m/native
+            artifacts/mongolia-10m/download-report.json
+          retention-days: 90
