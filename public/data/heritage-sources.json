@@ -83,6 +83,19 @@
       "source": "https://sketchfab.com/Josef_Wilczek/collections/jargalantkhovsgol-mng-deer-stones-95657ab5911741b8b1e922fb4b91e012",
       "status": "public-view-only",
       "downloadRights": "not verified for individual models"
+    },
+    {
+      "id": "100-monk-cave",
+      "title": "100 Monk Cave, Terelj",
+      "titleMn": "100 ламын агуй",
+      "method": "iPhone LiDAR scan merged from two field scans",
+      "holder": "Jari Arkko / PlanetCaver",
+      "source": "https://planetskier.blogspot.com/2025/02/mongolia-100-monks-in-cave.html",
+      "downloadPage": "https://planetcaver.net/modellist.html",
+      "originalFile": "https://www.arkko.com/mongolia-caves/100-Monk-Cave-3D-GLB.glb",
+      "status": "author-download-listed",
+      "downloadRights": "Author provides download; public redistribution and commercial reuse not established. Do not bundle without permission.",
+      "classification": "measured-cave-scan; not architectural monument"
     }
   ]
 }

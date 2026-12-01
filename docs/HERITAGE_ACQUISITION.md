@@ -23,3 +23,6 @@ Thank you for considering the request.
 
 ## Import gate
 Accept self-contained GLB with original rights documentation, explicit public display/redistribution terms, credit, provenance, site-owner consent and SHA-256. Retain original and optimized copy separately. Review visually in the existing viewer. No actual monument scan has been downloaded under this workflow.
+
+## Additional actual file source
+Jari Arkko's 2025 field LiDAR scan of 100 Monk Cave, Terelj: the author's list links the original [GLB](https://www.arkko.com/mongolia-caves/100-Monk-Cave-3D-GLB.glb) and Blender/STL downloads (https://planetcaver.net/modellist.html). Capture method: merged two iPhone LiDAR scans. This is a measured cave, not a surveyed temple or statue. Author's page provides downloads but redistribution/commercial licensing is unconfirmed. Keep outside public assets until permission is obtained; no binary has been bundled. Contact CyArk and the National Center for Cultural Heritage (https://ncch.gov.mn/) for institutional site scans. Do not treat a download button as a commercial license.
