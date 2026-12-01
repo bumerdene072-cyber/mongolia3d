@@ -1,0 +1,35 @@
+name: Deploy Cloudflare production
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require deployment credentials
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT" || { echo "Set Cloudflare deployment secrets first."; exit 1; }
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_DEM_URL: ${{ vars.VITE_DEM_URL }}
+          VITE_IMAGERY_URL: ${{ vars.VITE_IMAGERY_URL }}
+          VITE_IMAGERY_ATTRIBUTION: ${{ vars.VITE_IMAGERY_ATTRIBUTION }}
+          VITE_BASEMAP_URL: ${{ vars.VITE_BASEMAP_URL }}
+          VITE_BASEMAP_ATTRIBUTION: ${{ vars.VITE_BASEMAP_ATTRIBUTION }}
+          VITE_CESIUM_TERRAIN_URL: ${{ vars.VITE_CESIUM_TERRAIN_URL }}
+      - run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

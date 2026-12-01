@@ -1,0 +1,39 @@
+name: Production data audit and satellite pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pipelines/audit_catalog.py'
+      - 'pipelines/stac_pilot.py'
+      - '.github/workflows/production-data.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python pipelines/audit_catalog.py public/data/catalog.json artifacts/audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog-quality-audit
+          path: artifacts/audit
+  satellite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/requirements-tiles.txt 'requests>=2.32,<3' 'shapely>=2,<3'
+      - run: python pipelines/stac_pilot.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kharkhorin-real-satellite-terrain
+          path: artifacts/kharkhorin
+          retention-days: 14
