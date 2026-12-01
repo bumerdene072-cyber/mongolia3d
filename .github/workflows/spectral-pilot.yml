@@ -1,0 +1,33 @@
+name: Audit all Mongolia spectral and pixel-map sources
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pipelines/spectral_archive.py'
+      - '.github/workflows/spectral-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/requirements-tiles.txt requests shapely
+      - run: python pipelines/spectral_archive.py --mode inventory
+      - uses: actions/upload-artifact@v4
+        with:
+          name: national-spectral-inventory
+          path: artifacts/mongolia-spectral/spectral-inventory.json
+          retention-days: 90
+      - run: python pipelines/spectral_archive.py --mode pilot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kharkhorin-spectral-pixelmap-source
+          path: artifacts/mongolia-spectral/
+          compression-level: 0
+          retention-days: 14

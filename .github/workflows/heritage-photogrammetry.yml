@@ -1,0 +1,42 @@
+name: Collect real heritage photos and test COLMAP overlap
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pipelines/collect_heritage_photos.py'
+      - 'pipelines/photogrammetry.py'
+      - '.github/workflows/heritage-photogrammetry.yml'
+permissions:
+  contents: read
+jobs:
+  sparse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [erdene-eastern, erdene-western, lavrin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests pillow
+      - run: python pipelines/collect_heritage_photos.py --site ${{ matrix.site }} --output artifacts/${{ matrix.site }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-photos-${{ matrix.site }}
+          path: artifacts/${{ matrix.site }}
+          retention-days: 90
+      - run: sudo apt-get update -qq && sudo apt-get install -y colmap
+      - run: python pipelines/photogrammetry.py artifacts/${{ matrix.site }} --stage sparse --image-size 3200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: colmap-${{ matrix.site }}
+          path: |
+            artifacts/${{ matrix.site }}/sparse-report.json
+            artifacts/${{ matrix.site }}/work/sparse
+            artifacts/${{ matrix.site }}/work/txt-*
+          retention-days: 90
