@@ -1,0 +1,50 @@
+name: Generate independent heritage GLB reconstructions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pipelines/build_heritage_reconstructions.py'
+      - '.github/workflows/heritage-reconstructions.yml'
+permissions:
+  contents: read
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26,<3' 'trimesh>=4.5,<5'
+      - run: python pipelines/build_heritage_reconstructions.py
+      - name: Verify GLB sizes and manifest
+        run: |
+          python - <<'PY'
+          import json,hashlib,struct
+          from pathlib import Path
+          root=Path('public/heritage-reconstructions')
+          d=json.loads((root/'manifest.json').read_text())
+          assert len(d['records'])==5 and d['notOriginalScans']
+          for r in d['records']:
+              b=(root/(r['id']+'.glb')).read_bytes()
+              assert struct.unpack_from('<4sII',b)==(b'glTF',2,len(b))
+              assert hashlib.sha256(b).hexdigest()==r['sha256'] and r['notScan']
+              assert len(b)<20_000_000
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-heritage-reconstructions-glb
+          path: public/heritage-reconstructions
+          retention-days: 90
+      - name: Commit independently generated models for local viewer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/heritage-reconstructions/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add five independently generated illustrative heritage GLBs and provenance"
+          git push origin HEAD:main
