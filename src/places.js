@@ -17,4 +17,4 @@ const records=[
 ['ugii','nature',102.76,47.77,['Ögii Lake','Огий-Нуур','乌吉湖','우기 호수','ウギー湖','Өгий көлі','Ögii-See','Ögii Gölü','Өгий нуур'],'◈','Ögii Lake']
 ];
 export const places=records.map(([id,category,lon,lat,names,icon,source])=>({id,category,lon,lat,names:Object.fromEntries(languages.map((l,i)=>[l,names[i]])),icon,source:'https://www.wikidata.org/w/index.php?search='+encodeURIComponent(source),osm:'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=12/'+lat+'/'+lon}));
-export const nameOf=(p,l)=>p.names[l]||p.names.en;
+export const nameOf=(p,l)=>p.names[l]||p.names.en||p.names.und||p.names.mn||Object.values(p.names)[0]||p.id;

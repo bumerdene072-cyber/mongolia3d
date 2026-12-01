@@ -1,7 +1,7 @@
 {
   "name": "mongolia3d",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,13 +10,15 @@
     "test": "node --test tests/*.test.js",
     "deploy": "npm run build && wrangler deploy",
     "predev": "node scripts/cesium-assets.mjs",
-    "prebuild": "node scripts/cesium-assets.mjs"
+    "prebuild": "node scripts/cesium-assets.mjs",
+    "postbuild": "node scripts/precache.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^5.6.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "cesium": "~1.127.0"
+    "cesium": "~1.127.0",
+    "three": "^0.174.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.4.1",
