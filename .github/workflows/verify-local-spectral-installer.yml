@@ -1,0 +1,28 @@
+name: Test full spectral local installer on real source tile
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-local-spectral-installer.yml'
+      - 'scripts/install_full_spectral.py'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/requirements-tiles.txt requests shapely
+      - run: python scripts/install_full_spectral.py artifacts/local-spectral --only-tile 47TQN_2025-08-16_2026-08-16 --workers 3
+      - name: Test resumability and final exact checksums
+        run: python scripts/install_full_spectral.py artifacts/local-spectral --only-tile 47TQN_2025-08-16_2026-08-16 --workers 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-local-installer-pilot-report
+          path: artifacts/local-spectral/pilot-completion-*.json
+          retention-days: 90

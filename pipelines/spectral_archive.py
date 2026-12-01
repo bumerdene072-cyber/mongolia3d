@@ -79,6 +79,7 @@ def one(asset,root,tile):
     if receipt.exists() and p.exists():
         r=json.loads(receipt.read_text())
         if r["bytes"]==p.stat().st_size==asset["bytes"] and r["sha256"]==sha(p):return r
+        p.unlink();receipt.unlink()
     download(asset["url"],p,asset["bytes"],asset.get("etag"))
     report={**asset,"sha256":sha(p),**audit_raster(p,asset,tile)}
     write(receipt,report);print("VERIFIED",asset["tile"],key,asset["bytes"],report["maskedPixels"],flush=True)

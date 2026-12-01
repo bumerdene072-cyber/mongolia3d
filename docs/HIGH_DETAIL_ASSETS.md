@@ -34,3 +34,6 @@ For a new authorized capture:
 python pipelines/prepare_capture.py D:/capture/erdene D:/heritage/erdene-new --site erdene-new --author "Photographer" --permission-evidence "Your documented permission"
 python pipelines/photogrammetry.py D:/heritage/erdene-new --stage all --image-size 6000 --texture 8192 --refine
 ```
+
+## Verified published national PIXEL_MAP and local full installer
+The published release https://github.com/bumerdene072-cyber/mongolia3d/releases/tag/mongolia-pixelmaps-46759122700 contains 222 original pixel maps, 222 scene metadata files and per-file receipts, 26,764,408,800 checked raster values. A pinned manifest and ZIP checksum protect the input to scripts/install_full_spectral.py. On Windows use scripts/install-full-spectral.ps1 -Destination D:/mongolia-spectral. A full local copy requires adequate disk space; do not imply the remote indexed COGs have been downloaded. The installer writes the national completion report only after every supplementary file and local checksum passes. The --only-tile flag is a test, never marks national completion.
