@@ -50,3 +50,6 @@ Download the PBF from Geofabrik. Review coordinates, duplicates, translations an
 The globe is lazy-loaded. Set VITE_CESIUM_TERRAIN_URL to a licensed quantized-mesh terrain endpoint; otherwise the globe clearly uses an ellipsoid. The default MapLibre mode uses Terrarium elevation. The asset-copy script runs before dev/build.
 
 For the optional AI guide set OPENAI_API_KEY as a Worker secret and AI_MODEL to an available Responses API model. Enable gateway rate limiting and a spend cap before exposing the endpoint. The guide uses the selected seed stops and client-reported route totals; it is not a verified itinerary. It remains unavailable without provider configuration.
+
+## v0.2 platform expansion
+National OSM snapshot and admin geometry are imported by GitHub Actions and stored under public/data (ODbL). The UI combines seed, source-checked and reviewed records, supports nine locales, GIS admin, trip fuel/cost inputs, configured weather, route optimization, booking requests, 3D/360 media viewer and PWA. See [deployment checklist](docs/DEPLOYMENT.md) for required service configuration and what remains unverified. No live bookings, server deployment or proprietary imagery is claimed.

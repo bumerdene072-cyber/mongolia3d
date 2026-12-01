@@ -53,3 +53,10 @@ GRANT INSERT(listing_id,arrival,departure,guests,contact,notes) ON public.bookin
 GRANT UPDATE(status) ON public.booking_requests TO authenticated;
 GRANT SELECT ON public.gis_records,public.travel_listings TO anon,authenticated;
 GRANT INSERT,UPDATE,DELETE ON public.gis_records,public.travel_listings TO authenticated;
+
+-- A public list of intentionally suppressed source IDs, no drafts or user data.
+CREATE OR REPLACE FUNCTION public.gis_hidden_ids() RETURNS SETOF text LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$ SELECT id FROM public.gis_records WHERE status='hidden' $$;
+REVOKE ALL ON FUNCTION public.gis_hidden_ids() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.gis_hidden_ids() TO anon,authenticated;
+DROP POLICY listings_read ON public.travel_listings;
+CREATE POLICY listings_read ON public.travel_listings FOR SELECT USING(public.is_gis_admin() OR (status='published' AND EXISTS(SELECT 1 FROM public.gis_records p WHERE p.id=place_id AND p.status='published')));
