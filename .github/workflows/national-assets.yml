@@ -1,0 +1,87 @@
+name: Build Mongolia national satellite and terrain assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pipelines/build_national_pack.py'
+      - 'pipelines/region_mesh.py'
+      - '.github/workflows/national-assets.yml'
+permissions:
+  contents: read
+concurrency:
+  group: national-mongolia-assets
+  cancel-in-progress: false
+jobs:
+  national:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [imagery, terrain]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/requirements-tiles.txt 'requests>=2.32,<3'
+      - run: python pipelines/build_national_pack.py --mode "${{ matrix.mode }}" --output "artifacts/national-${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mongolia-national-${{ matrix.mode }}
+          path: artifacts/national-${{ matrix.mode }}
+          retention-days: 90
+  regions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { id: kharkhorin, bbox: '102.825 47.185 102.865 47.225' }
+          - { id: amarbayasgalant, bbox: '105.07 49.47 105.11 49.50' }
+          - { id: ulaanbaatar, bbox: '106.88 47.89 106.93 47.93' }
+          - { id: chinggis-statue, bbox: '107.50 47.79 107.55 47.83' }
+          - { id: bayanzag, bbox: '103.69 44.12 103.74 44.16' }
+          - { id: khatgal, bbox: '100.13 50.42 100.18 50.46' }
+          - { id: terelj, bbox: '107.45 47.96 107.50 48.00' }
+          - { id: yolyn-am, bbox: '104.02 43.47 104.07 43.51' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/requirements-tiles.txt 'requests>=2.32,<3' 'shapely>=2,<3'
+      - run: python pipelines/stac_pilot.py --bbox ${{ matrix.bbox }} --output "artifacts/${{ matrix.id }}"
+      - run: python pipelines/region_mesh.py "artifacts/${{ matrix.id }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: region-${{ matrix.id }}-satellite-terrain-glb
+          path: artifacts/${{ matrix.id }}
+          retention-days: 90
+  archive:
+    needs: [national, regions]
+    if: ${{ always() && needs.national.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: asset-bundles
+      - name: Verify and archive separate source packages
+        run: |
+          python pipelines/verify_asset_bundles.py asset-bundles
+          mkdir -p release
+          for d in asset-bundles/*; do
+            (cd "$d" && zip -q -r "../../release/$(basename "$d").zip" .)
+          done
+      - name: Store permanent release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="data-v0.3-${GITHUB_RUN_ID}"
+          gh release create "$tag" release/*.zip --target "$GITHUB_SHA" --title "Mongolia open geographic assets $GITHUB_RUN_ID" --notes "National NASA 2004 overview and AWS DEM; successful regional Sentinel/Copernicus packs. Regional GLBs are real terrain meshes, not monument scans. Read each report and attribution. Missing regional packs are not claimed."

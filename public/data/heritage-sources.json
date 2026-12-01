@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "policy": "Only actual source-authorized scans are called monument models. Public viewing links do not grant rights to download or redistribute. No protected or unpublished archaeological coordinates are included.",
+  "records": [
+    {
+      "id": "amarbayasgalant",
+      "title": "Amarbayasgalant Monastery",
+      "titleMn": "Амарбаясгалант хийд",
+      "method": "terrestrial and aerial photogrammetry",
+      "holder": "CyArk / Mongolian Film Institute / local community",
+      "source": "https://www.cyark.org/projects/amarbayasgalant",
+      "tour": "https://tapestry.cyark.org/content/amarbayasgalant",
+      "status": "public-view-only",
+      "downloadRights": "not verified"
+    },
+    {
+      "id": "choijin-lama",
+      "title": "Choijin Lama Temple Museum",
+      "titleMn": "Чойжин ламын сүм музей",
+      "method": "high-resolution 3D documentation",
+      "holder": "CyArk / Choijin Lama Temple Museum / Arts Council of Mongolia / World Monuments Fund",
+      "source": "https://www.cyark.org/projects/choijin-lama",
+      "tour": "https://tapestry.cyark.org/content/choijin-lama/s0",
+      "status": "public-view-only",
+      "downloadRights": "not verified"
+    },
+    {
+      "id": "erdene-zuu",
+      "title": "Erdene Zuu Monastery",
+      "titleMn": "Эрдэнэ Зуу хийд",
+      "method": "high-resolution video and photogrammetry, 2018",
+      "holder": "German Archaeological Institute / Mongolian partners",
+      "source": "https://www.dainst.org/forschung/projekte/noslug/5457?cHash=c5bacb961e0c52001e097819eb71e24a&tx_wfdaiprojects_projects%5Bnav%5D=open&tx_wfdaiprojects_projects%5Bsection%5D=results",
+      "status": "research-scan-exists",
+      "downloadRights": "request from holder"
+    },
+    {
+      "id": "deer-stones",
+      "title": "Mongolian deer stones",
+      "titleMn": "Монголын буган чулуун хөшөөд",
+      "method": "millimetre-scale laser scanning",
+      "holder": "Smithsonian / Mongolian partners",
+      "source": "https://mci.si.edu/mongolian-deer-stones",
+      "status": "research-scan-exists",
+      "downloadRights": "request from holder"
+    },
+    {
+      "id": "mapss",
+      "title": "Mongolian Archaeology Project: Surveying the Steppes",
+      "titleMn": "Монголын археологийн судалгаа",
+      "method": "drone imaging and 3D survey",
+      "holder": "MAPSS / Max Planck Institute / Mongolian partners",
+      "source": "https://mapss.gea.mpg.de/en/",
+      "status": "research-archive",
+      "downloadRights": "verify per record; sensitive sites excluded"
+    },
+    {
+      "id": "biluut-tolgoi",
+      "title": "Female deer petroglyph, Biluut Tolgoi",
+      "titleMn": "Билүүт толгойн бугын хадны зураг",
+      "method": "Agisoft Photoscan",
+      "holder": "Kenneth Lymer",
+      "source": "https://sketchfab.com/3d-models/female-deer-petroglyph-biluut-tolgoi-mongolia-b8698bb4867244f6bb8eae41adf52fb9",
+      "status": "public-view-only",
+      "downloadRights": "download unavailable; request permission"
+    }
+  ]
+}
