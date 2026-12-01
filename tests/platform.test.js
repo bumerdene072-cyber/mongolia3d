@@ -6,3 +6,5 @@ test('unconfigured platform APIs return 503',async()=>{for(const p of ['catalog'
 test('tiles require an explicit bucket and do not fall back to app shell',async()=>{assert.equal((await worker.fetch(new Request('https://example.com/tiles/terrain/5/1/1.png'),{})).status,404)});
 test('anonymous admin requests fail closed',async()=>{const r=await worker.fetch(new Request('https://example.com/api/admin/places'),{SUPABASE_URL:'https://example.com',SUPABASE_ANON_KEY:'placeholder'});assert.equal(r.status,401)});
 
+
+test('local regional atlas tile uses static binding and rejects HTML fallback',async()=>{const req=new Request('https://example.com/tiles/regions/kharkhorin/imagery/14/1/1.png');assert.equal((await worker.fetch(req,{ASSETS:{fetch:()=>new Response('png',{headers:{'Content-Type':'image/png'}})}})).status,200);assert.equal((await worker.fetch(req,{ASSETS:{fetch:()=>new Response('<html>',{headers:{'Content-Type':'text/html'}})}})).status,404)});
