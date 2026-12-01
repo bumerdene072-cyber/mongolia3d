@@ -1,12 +1,6 @@
 name: Collect real heritage photos and test COLMAP overlap
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'pipelines/collect_heritage_photos.py'
-      - 'pipelines/photogrammetry.py'
-      - '.github/workflows/heritage-photogrammetry.yml'
 permissions:
   contents: read
 jobs:
@@ -15,6 +9,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         site: [erdene-eastern, erdene-western, lavrin]
     steps:

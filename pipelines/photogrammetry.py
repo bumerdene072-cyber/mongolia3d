@@ -6,7 +6,7 @@ def run(args,cwd):
     print("RUN",args,flush=True)
     subprocess.run([str(x) for x in args],cwd=cwd,check=True,env={**os.environ,"QT_QPA_PLATFORM":"offscreen","OMP_NUM_THREADS":"4"})
 def helptext(tool,sub=None):
-    return subprocess.run([tool]+([sub] if sub else [])+["--help"],capture_output=True,text=True).stdout
+    r=subprocess.run([tool]+([sub] if sub else [])+["-h"],capture_output=True,text=True,env={**os.environ,"QT_QPA_PLATFORM":"offscreen"});return r.stdout+"\n"+r.stderr
 def opt(text,*choices):
     for c in choices:
         if c in text:return c

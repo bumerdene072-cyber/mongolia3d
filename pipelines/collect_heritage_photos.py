@@ -41,7 +41,7 @@ def collect(site,out):
                     for c in r.iter_content(65536):
                         if f.tell()+len(c)>25_000_000:raise ValueError("Photo exceeds size bound")
                         f.write(c)
-            time.sleep(.2)
+            time.sleep(2)
         with Image.open(dest) as im:
             im.verify()
         rec={"file":dest.name,"title":title,"source":i.get("descriptionurl"),"original":url,"author":creator,"license":lic,"licenseUrl":licurl,"description":desc,"width":i["width"],"height":i["height"],"sha256":hashlib.sha256(dest.read_bytes()).hexdigest()}

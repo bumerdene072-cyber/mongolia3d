@@ -1,0 +1,40 @@
+name: Reconstruct licensed Eastern Zuu photos with COLMAP
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/reuse-photo-pilot.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sparse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-photos-erdene-eastern
+          run-id: '46758493358'
+          github-token: ${{ github.token }}
+          path: artifacts/erdene-eastern
+      - run: sudo apt-get update -qq && sudo apt-get install -y colmap
+      - name: Probe installed CLI
+        run: colmap feature_extractor -h 2>&1 | head -80
+      - run: python pipelines/photogrammetry.py artifacts/erdene-eastern --stage sparse --image-size 3200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eastern-zuu-colmap-real
+          path: |
+            artifacts/erdene-eastern/photos.json
+            artifacts/erdene-eastern/sparse-report.json
+            artifacts/erdene-eastern/work/sparse
+            artifacts/erdene-eastern/work/dense
+            artifacts/erdene-eastern/work/txt-*
+          retention-days: 90

@@ -1,0 +1,41 @@
+name: Create complete national 13-band virtual source archive
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pipelines/build_remote_spectral_vrts.py'
+      - '.github/workflows/spectral-vrt.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: national-spectral-inventory
+          run-id: '46758493114'
+          github-token: ${{ github.token }}
+          path: inventory
+      - run: |
+          python - <<'PY'
+          import json
+          d=json.load(open('inventory/spectral-inventory.json'))
+          print(json.dumps({k:v for k,v in d.items() if k not in ('items','tiles')},indent=2))
+          PY
+      - run: pip install -r pipelines/requirements-tiles.txt requests shapely
+      - run: python pipelines/build_remote_spectral_vrts.py inventory/spectral-inventory.json artifacts/remote-vrt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mongolia-full-spectral-virtual-source
+          path: |
+            artifacts/remote-vrt
+            inventory/spectral-inventory.json
+          retention-days: 90
