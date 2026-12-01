@@ -1,0 +1,63 @@
+name: Build actual Mongolia3D browser preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/website-preview.yml'
+      - 'scripts/capture-preview.mjs'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/install_atlas.py --tag data-v0.3-46746527815
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npm install --no-save --no-audit --no-fund playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Capture real rendered site on desktop and mobile
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/vite-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/capture-preview.mjs
+      - name: Package local interactive preview
+        run: |
+          cat > dist/START-PREVIEW.cmd <<'EOF'
+          @echo off
+          cd /d "%~dp0"
+          start "" http://localhost:8000/
+          python -m http.server 8000 --bind 127.0.0.1
+          EOF
+          cat > dist/PREVIEW.txt <<'EOF'
+          Open START-PREVIEW.cmd on Windows with Python installed, or run python -m http.server 8000 from this directory. Open http://localhost:8000/.
+          This is the actual built React website with verified national preview atlas and eight regional terrain models. No production backend is connected. API-dependent route, AI, admin and booking functions are not available in this static preview.
+          National low-resolution imagery: NASA Blue Marble 2004; regional Sentinel-2 2026. The 10m full spectral source archive is separate. Heritage procedural models are labelled illustrative, not measured scans.
+          EOF
+          (cd dist && zip -q -r ../preview-output/mongolia3d-interactive-preview.zip .)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-website-preview
+          path: preview-output
+          retention-days: 90
+      - name: Publish preview screenshots and offline package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "web-preview-${GITHUB_RUN_ID}" preview-output/* --target "$GITHUB_SHA" --latest=false --prerelease --title "MONGOLIA3D interactive website preview" --notes "Actual browser screenshots and static preview ZIP; no production deployment. National preview imagery NASA Blue Marble 2004; regional Sentinel-2. Extract the ZIP and run START-PREVIEW.cmd or a local HTTP server."
