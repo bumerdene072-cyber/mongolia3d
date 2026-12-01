@@ -1,0 +1,63 @@
+name: Expanded real Eastern Zuu photo reconstruction
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/photo-expanded.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-photos-erdene-eastern
+          run-id: '46758493358'
+          github-token: ${{ github.token }}
+          path: artifacts/erdene-eastern
+      - run: pip install requests pillow 'pycolmap==4.0.3'
+      - name: Collect further authorized viewpoints with throttling
+        run: |
+          cp artifacts/erdene-eastern/photos.json /tmp/original-photos.json
+          python pipelines/collect_heritage_photos.py --site erdene-eastern --output artifacts/erdene-eastern || true
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          root=Path('artifacts/erdene-eastern')
+          old=json.load(open('/tmp/original-photos.json'))
+          new=json.loads((root/'photos.json').read_text())
+          by={r['file']:r for r in old['photos']}
+          by.update({r['file']:r for r in new['photos']})
+          old['photos']=list(by.values())
+          for p in (root/'images').iterdir():
+              if p.name not in by:p.unlink()
+          for rec in old['photos']:
+              assert hashlib.sha256((root/'images'/rec['file']).read_bytes()).hexdigest()==rec['sha256']
+          old['outputLicense']='Individual original photo terms retained; derived asset review required'
+          (root/'photos.json').write_text(json.dumps(old,ensure_ascii=False,indent=2))
+          print('VERIFIED PHOTOS',len(by))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expanded-eastern-zuu-original-photos
+          path: artifacts/erdene-eastern
+          retention-days: 90
+      - run: python pipelines/pycolmap_photo_pilot.py artifacts/erdene-eastern
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expanded-eastern-zuu-sfm
+          path: |
+            artifacts/erdene-eastern/photos.json
+            artifacts/erdene-eastern/sparse-report.json
+            artifacts/erdene-eastern/work/sparse
+            artifacts/erdene-eastern/work/dense
+          retention-days: 90

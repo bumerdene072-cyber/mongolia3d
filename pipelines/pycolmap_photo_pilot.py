@@ -7,8 +7,8 @@ def main(root):
     src=verify_photos(root);work=root/"work";work.mkdir(exist_ok=True)
     db=work/"database.db";sparse=work/"sparse";sparse.mkdir()
     if db.exists():raise ValueError("Fresh working directory required")
-    extraction=pycolmap.FeatureExtractionOptions();extraction.use_gpu=False;extraction.num_threads=4;extraction.max_image_size=3200;extraction.sift.max_num_features=16000
-    matching=pycolmap.FeatureMatchingOptions();matching.use_gpu=False;matching.num_threads=4
+    extraction=pycolmap.FeatureExtractionOptions();extraction.use_gpu=False;extraction.num_threads=4;extraction.max_image_size=6000;extraction.sift.max_num_features=32000
+    matching=pycolmap.FeatureMatchingOptions();matching.use_gpu=False;matching.num_threads=4;matching.guided_matching=True
     pycolmap.extract_features(db,root/"images",extraction_options=extraction,device=pycolmap.Device.cpu)
     pycolmap.match_exhaustive(db,matching_options=matching,device=pycolmap.Device.cpu)
     models=pycolmap.incremental_mapping(db,root/"images",sparse)

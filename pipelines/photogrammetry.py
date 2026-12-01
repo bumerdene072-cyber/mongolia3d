@@ -12,7 +12,7 @@ def opt(text,*choices):
         if c in text:return c
     raise ValueError("Unsupported CLI version; expected "+str(choices))
 def verify_photos(root):
-    data=json.loads((root/"photos.json").read_text(encoding="utf-8"));allowed={"CC BY 4.0","CC BY-SA 4.0","CC0","Public domain","owned-authorized"}
+    data=json.loads((root/"photos.json").read_text(encoding="utf-8"));allowed={"CC BY 4.0","CC BY-SA 4.0","CC BY 3.0","CC BY-SA 3.0","CC BY 2.5","CC BY-SA 2.5","CC BY 2.0","CC BY-SA 2.0","CC0","Public domain","owned-authorized"}
     if len(data["photos"])<5:raise ValueError("Too few source images")
     names=set()
     for p in data["photos"]:

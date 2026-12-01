@@ -26,7 +26,7 @@ def collect(site,out):
         def val(k):return clean(m.get(k,{}).get("value",""))
         lic=val("LicenseShortName");licurl=val("LicenseUrl");title=p["title"];desc=val("ImageDescription")
         # Strict 4.0 compatible rights. Avoid interiors and obviously different objects.
-        if lic not in ("CC BY 4.0","CC BY-SA 4.0","CC0","Public domain") or val("Restrictions"):continue
+        if not (re.fullmatch(r"CC BY(?:-SA)? (?:2\.0|2\.5|3\.0|4\.0)",lic) or lic in ("CC0","Public domain")) or val("Restrictions"):continue
         if re.search(r"interior|inside|altar|buddha|painting|detail|statue",title,re.I):continue
         if i.get("mime")!="image/jpeg" or min(i.get("width",0),i.get("height",0))<1200 or i.get("size",0)>25_000_000:continue
         url=i.get("url","")
@@ -36,17 +36,19 @@ def collect(site,out):
         dest=images/(str(p["pageid"])+".jpg")
         if not dest.exists():
             with requests.get(url,headers={"User-Agent":AGENT},stream=True,timeout=(20,90)) as r:
+                if r.status_code==429:
+                    print("Rate limited; stop and honor Retry-After",r.headers.get("Retry-After"),flush=True);break
                 r.raise_for_status()
                 with dest.open("wb") as f:
                     for c in r.iter_content(65536):
                         if f.tell()+len(c)>25_000_000:raise ValueError("Photo exceeds size bound")
                         f.write(c)
-            time.sleep(2)
+            time.sleep(3)
         with Image.open(dest) as im:
             im.verify()
         rec={"file":dest.name,"title":title,"source":i.get("descriptionurl"),"original":url,"author":creator,"license":lic,"licenseUrl":licurl,"description":desc,"width":i["width"],"height":i["height"],"sha256":hashlib.sha256(dest.read_bytes()).hexdigest()}
         records.append(rec)
-        if len(records)>=40:break
+        if len(records)>=30:break
     manifest={"site":site,"category":CATEGORIES[site],"photos":records,"outputLicense":"CC BY-SA 4.0 if any source is CC BY-SA 4.0; otherwise CC BY 4.0","classification":"candidate exterior photo set; manual overlap and rights review required"}
     (out/"photos.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8");print(site,"PHOTOS",len(records),flush=True)
     if len(records)<5:raise ValueError("Insufficient candidate photos")
