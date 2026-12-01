@@ -1,0 +1,50 @@
+[
+  {
+    "id": "tamir-ceramic-vase",
+    "mn": "Тамирын Улаан хошууны ваар",
+    "en": "Ceramic vase",
+    "creator": "Zoljargal Altanbayar",
+    "description": "Ceramic vase found in Mongolia in 2022; capture method unspecified.",
+    "source": "https://kompakkt.de/entity/672e010c7d20a28e11282b3e",
+    "original": "https://kompakkt.de/uploads/model/672dfca07d20a28e11274f45/Scan.obj",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseEvidence": "https://nfdi4culture.de/shmarql/?query=select%20%3Fs%20%3Fp%20%3Fo%20%3Folabel%20where%20%7B%20values%20%3Fs%20%7B%20%3Chttps%3A%2F%2Fkompakkt.de%2Fentity%2F672e010c7d20a28e11282b3e%3E%20%7D%20%3Fs%20%3Fp%20%3Fo%20.%20optional%20%7B%20%3Fo%20rdfs%3Alabel%20%3Folabel%20.%20%7D%20%7D%20limit%20999"
+  },
+  {
+    "id": "xiongnu-clay-lamp",
+    "mn": "Хүннүгийн шавар дэн",
+    "en": "Xiongnu clay lamp",
+    "creator": "Maria Sotomayor Chicote",
+    "description": "NUM Archaeology Lab / ARTEST; EinScan-SP structured-light scan, AAT199.",
+    "source": "https://kompakkt.de/entity/6749e5a757e10f72b3b77aaf",
+    "original": "https://kompakkt.de/uploads/model/6749e11657e10f72b3b72fc7/Project_scan1/scan1.obj",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseEvidence": "https://nfdi4culture.de/shmarql/?query=select%20%3Fs%20%3Fp%20%3Fo%20%3Folabel%20where%20%7B%20values%20%3Fs%20%7B%20%3Chttps%3A%2F%2Fkompakkt.de%2Fentity%2F6749e5a757e10f72b3b77aaf%3E%20%7D%20%3Fs%20%3Fp%20%3Fo%20.%20optional%20%7B%20%3Fo%20rdfs%3Alabel%20%3Folabel%20.%20%7D%20%7D%20limit%20999"
+  },
+  {
+    "id": "num-artifact",
+    "mn": "МУИС-ийн археологийн эд өлгийн зүйл",
+    "en": "Mongolian archaeological artifact",
+    "creator": "Maria Sotomayor Chicote",
+    "description": "NUM Archaeology Lab / ARTEST; EinScan-SP scan; object type unspecified.",
+    "source": "https://kompakkt.de/entity/6749ea9f57e10f72b3b9d959",
+    "original": "https://kompakkt.de/uploads/model/6749e7d357e10f72b3b7c99c/Project_scan2/scan2.obj",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseEvidence": "https://nfdi4culture.de/shmarql/?query=select%20%3Fs%20%3Fp%20%3Fo%20%3Folabel%20where%20%7B%20values%20%3Fs%20%7B%20%3Chttps%3A%2F%2Fkompakkt.de%2Fentity%2F6749ea9f57e10f72b3b9d959%3E%20%7D%20%3Fs%20%3Fp%20%3Fo%20.%20optional%20%7B%20%3Fo%20rdfs%3Alabel%20%3Folabel%20.%20%7D%20%7D%20limit%20999"
+  },
+  {
+    "id": "xiongnu-small-vase",
+    "mn": "Хүннүгийн жижиг саарал ваар",
+    "en": "Xiongnu small gray vase",
+    "creator": "Maria Sotomayor Chicote",
+    "description": "NUM Archaeology Lab / ARTEST; EinScan-SP scan, AAT467; catalog height 11.4 cm.",
+    "source": "https://kompakkt.de/entity/6749f544d3c5b95e49eca20d",
+    "original": "https://kompakkt.de/uploads/model/6749f394d3c5b95e49ec56ff/Project_scan4/scan4.obj",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseEvidence": "https://nfdi4culture.de/shmarql/?query=select%20%3Fs%20%3Fp%20%3Fo%20%3Folabel%20where%20%7B%20values%20%3Fs%20%7B%20%3Chttps%3A%2F%2Fkompakkt.de%2Fentity%2F6749f544d3c5b95e49eca20d%3E%20%7D%20%3Fs%20%3Fp%20%3Fo%20.%20optional%20%7B%20%3Fo%20rdfs%3Alabel%20%3Folabel%20.%20%7D%20%7D%20limit%20999"
+  }
+]
