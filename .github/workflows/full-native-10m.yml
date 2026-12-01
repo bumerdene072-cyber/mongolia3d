@@ -1,0 +1,114 @@
+name: Archive all Mongolia native 10m TIFFs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/full-native-10m.yml'
+      - 'pipelines/archive_native_10m.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: full-native-mongolia-10m
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: mongolia-10m-source-inventory
+          run-id: '46750652747'
+          github-token: ${{ github.token }}
+          path: inventory
+      - run: pip install -r pipelines/requirements-tiles.txt 'requests>=2.32,<3' 'shapely>=2,<3'
+      - id: plan
+        run: python pipelines/archive_native_10m.py prepare inventory/inventory.json plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-archive-plan
+          path: plan
+          retention-days: 90
+      - name: Create draft release (not complete until verification)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="mongolia-native-10m-${GITHUB_RUN_ID}"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Mongolia native 10 m TCI archive (verification pending)" --notes "Incomplete draft. Original Earth Genome V7 Sentinel-2 TCI files, CC BY 4.0. Do not use until all shards pass verification."
+  download:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-archive-plan
+          path: plan
+      - run: pip install -r pipelines/requirements-tiles.txt 'requests>=2.32,<3' 'shapely>=2,<3'
+      - run: python pipelines/archive_native_10m.py build plan "${{ matrix.shard }}" shard
+      - name: Upload verified part to draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "mongolia-native-10m-${GITHUB_RUN_ID}" shard/mongolia-10m-part-*.zip --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receipt-${{ matrix.shard }}
+          path: shard/shard-receipt.json
+          retention-days: 90
+          overwrite: true
+  verify-and-publish:
+    needs: [plan, download]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-archive-plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: receipt-*
+          path: receipts
+      - run: pip install -r pipelines/requirements-tiles.txt 'requests>=2.32,<3' 'shapely>=2,<3'
+      - name: Check exact source IDs, native SHA-256 and remote archive digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="mongolia-native-10m-${GITHUB_RUN_ID}"
+          release_id=$(gh release view "$tag" --json databaseId --jq .databaseId)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$release_id/assets?per_page=100" | jq -s add > assets.json
+          python pipelines/archive_native_10m.py reconcile plan receipts assets.json final
+          gh release upload "$tag" final/*.json --clobber
+          gh release edit "$tag" --draft=false --latest=false --title "Mongolia complete native 10 m TCI archive — 2025–2026" --notes "All native TCI files in the audited Mongolia inventory. Earth Genome Earth Index Imagery V7, 2025-08-16 to 2026-08-16, CC BY 4.0, derived from Copernicus Sentinel-2 L2A. Read national-completion.json, inventory.json and attribution. Each ZIP has original TIFFs and scene metadata. Pixel maps and raw bands are not included."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: national-native-completion
+          path: final
+          retention-days: 90
