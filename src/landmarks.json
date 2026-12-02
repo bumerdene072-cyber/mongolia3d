@@ -1,0 +1,66 @@
+{
+  "tavan-bogd": {
+    "type": "mountain",
+    "file": "Tavan Bogd Mountains.jpg",
+    "author": "Altaihunters",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tavan_Bogd_Mountains.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Tavan_Bogd_Mountains.jpg/330px-Tavan_Bogd_Mountains.jpg"
+  },
+  "khuvsgul": {
+    "type": "lake",
+    "file": "Lake Khövsgöl, Mongolia.jpg",
+    "author": "Bernard Gagnon",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_Kh%C3%B6vsg%C3%B6l%2C_Mongolia.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Lake_Kh%C3%B6vsg%C3%B6l%2C_Mongolia.jpg/330px-Lake_Kh%C3%B6vsg%C3%B6l%2C_Mongolia.jpg"
+  },
+  "terelj": {
+    "type": "rock",
+    "file": "Turtle Rock Mongolia.jpg",
+    "author": "Vidor",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Turtle_Rock_Mongolia.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Turtle_Rock_Mongolia.jpg/330px-Turtle_Rock_Mongolia.jpg"
+  },
+  "bayanzag": {
+    "type": "cliff",
+    "file": "Bayanzag (Flaming Cliffs).jpg",
+    "author": "Richard Mortel",
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bayanzag_(Flaming_Cliffs).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Bayanzag_(Flaming_Cliffs).jpg/330px-Bayanzag_(Flaming_Cliffs).jpg"
+  },
+  "amarbayasgalant": {
+    "type": "temple",
+    "file": "Paulo Fassina, Amarbayasgalant Monastery.jpg",
+    "author": "Paulo Fassina",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Paulo_Fassina%2C_Amarbayasgalant_Monastery.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Paulo_Fassina%2C_Amarbayasgalant_Monastery.jpg/330px-Paulo_Fassina%2C_Amarbayasgalant_Monastery.jpg"
+  },
+  "erdene-zuu": {
+    "type": "temple",
+    "file": "Erdene Zuu Monastery.jpg",
+    "author": "Виктор Пинчук",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Erdene_Zuu_Monastery.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Erdene_Zuu_Monastery.jpg/330px-Erdene_Zuu_Monastery.jpg"
+  },
+  "khongor": {
+    "type": "dune",
+    "file": "Khongoryn els.JPG",
+    "author": "Bouette",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Khongoryn_els.JPG",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Khongoryn_els.JPG/330px-Khongoryn_els.JPG"
+  },
+  "yol": {
+    "type": "canyon",
+    "file": "Yolyn Am 01.jpg",
+    "author": "Bernard Gagnon",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Yolyn_Am_01.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Yolyn_Am_01.jpg/330px-Yolyn_Am_01.jpg"
+  }
+}
