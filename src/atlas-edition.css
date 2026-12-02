@@ -146,3 +146,12 @@
   .atlas-featured-card { flex-basis: 162px; min-height: 66px; gap: 5px; scroll-snap-align: start; }
   .atlas-featured-card strong { font-size: 17px; }
 }
+
+.atlas-featured-card:has(.landmark-thumb) {padding-right:66px;}
+.landmark-thumb {position:absolute;right:0;bottom:0;top:0;width:58px;height:100%;object-fit:cover;}
+.atlas-featured-card:has(.landmark-thumb) .feature-arrow {display:none;}
+.landmark-photo {margin:0;overflow:hidden;background:#0c1b16;border-radius:8px;}
+.landmark-photo img {display:block;width:100%;height:auto;}
+.landmark-photo img[hidden],.landmark-thumb[hidden] {display:none;}
+.landmark-photo figcaption {padding:6px 10px;font:11px/1.45 system-ui;color:#d1d9cd;}
+@media(max-width:850px){.atlas-featured-card:has(.landmark-thumb){flex-basis:215px;}}
