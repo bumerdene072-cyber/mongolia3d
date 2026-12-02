@@ -1,0 +1,48 @@
+name: Mobile-first UI responsive preview and browser tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/mobile-ui.css'
+      - 'src/mobile-copy.js'
+      - 'src/UiIcon.jsx'
+      - 'scripts/mobile-ui-smoke.mjs'
+      - '.github/workflows/mobile-ui-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/install_atlas.py --tag data-v0.3-46746527815
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
+      - name: Test actual layout and navigation in four viewport sizes
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 >/tmp/vite-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/mobile-ui-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-first-ui-browser-results
+          path: mobile-qa
+          retention-days: 90
+      - name: Publish verified UI preview assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "mobile-ui-preview-${GITHUB_RUN_ID}" mobile-qa/* --target "$GITHUB_SHA" --latest=false --prerelease --title "MONGOLIA3D mobile-first UI preview" --notes "Real Chromium screenshots at 320, 390, 430 and 1440px, after successful layout/navigation tests. Browser preview only, not native Android/iOS binaries or live production."

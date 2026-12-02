@@ -1,0 +1,4 @@
+// Compact mobile labels, separate from full desktop page titles.
+const rows={en:['Explore','Trips','Saved','More','Map','List','Explore the map','Browse destinations'],mn:['Аялах','Төлөвлөх','Хадгалсан','Бусад','Газрын зураг','Жагсаалт','Газрын зураг харах','Газрууд үзэх'],ru:['Обзор','Поездки','Избранное','Ещё','Карта','Список','Открыть карту','Смотреть места'],zh:['探索','行程','收藏','更多','地图','列表','查看地图','浏览目的地'],ko:['탐험','여행','저장','더 보기','지도','목록','지도 보기','여행지 보기'],ja:['探索','旅行','保存','その他','地図','一覧','地図を見る','場所を見る'],kk:['Шолу','Сапар','Сақталған','Басқа','Карта','Тізім','Картаны көру','Орындарды көру'],de:['Entdecken','Reisen','Gespeichert','Mehr','Karte','Liste','Karte öffnen','Orte ansehen'],tr:['Keşfet','Gezi','Kayıtlı','Diğer','Harita','Liste','Haritayı aç','Yerleri gör']};
+const keys=['explore','plan','saved','tools','map','list','showMap','showList'];
+export const mobileCopy=(lang,k)=>(rows[lang]||rows.en)[keys.indexOf(k)]||k;
